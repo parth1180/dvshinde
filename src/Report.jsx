@@ -25,13 +25,13 @@ const Report = forwardRef(({ formData }, ref) => {
 
                 </div>
                 <div className="center-middle">
-                    <h3>OWNER & BORROWER</h3>
+                    <h3>{formData.roles}</h3>
                     <div>
                         <p>
                             Name &amp; Address: <strong>{formData.owner_name}</strong>
                         </p>
                         <p>
-                            G.No. <strong>{formData.gut_no}</strong>
+                            {formData.gut_type} <strong>{formData.gut_no}</strong>
                         </p>
                         <p>
                             <strong>{formData.address}</strong>
@@ -63,12 +63,12 @@ const Report = forwardRef(({ formData }, ref) => {
 
                     <p>Respected Sir,</p>
                     <p className="indent">
-                        After independent site visit to  {formData.property_type} {"  "}  G.No. {formData.gut_no} ,{" "}
+                        After independent site visit to  {formData.property_type} {"  "}  {formData.gut_type}. {formData.gut_no} ,{" "}
                         <strong>{formData.address}</strong>, I have prepared the valuation of the same for <strong> {formData.owner_name}</strong>.
                     </p>
 
                     <p className="valuation">
-                        So total fair market value of {formData.property_type} {"  "} G.No.
+                        So total fair market value of {formData.property_type} {"  "} {formData.gut_type}.
                         <strong>{formData.gut_no}</strong> = {" "}
                         <span className="amount">Rs. {formData.fmv} </span> {"  "}
                         <span className="words">(Amount in Words: {formData.valuation_words})</span>
@@ -87,7 +87,7 @@ const Report = forwardRef(({ formData }, ref) => {
                                 <td>Loan Proposal With {formData.bank_name}</td>
                             </tr>
                             <tr>
-                                <th>G. NO.</th>
+                                <th>{formData.gut_type}.</th>
                                 <td>{formData.gut_no}</td>
                             </tr>
                             <tr>
@@ -124,7 +124,7 @@ const Report = forwardRef(({ formData }, ref) => {
                             </tr>
 
                             <tr>
-                                <th>Area of {formData.property_type} of G.No.{formData.gut_no}</th>
+                                <th>Area of {formData.property_type} of {formData.gut_type}.{formData.gut_no}</th>
                                 <td>{formData.area}</td>
                             </tr>
                             <tr>
@@ -163,6 +163,10 @@ const Report = forwardRef(({ formData }, ref) => {
                                 <th>Direction</th>
                                 <td>{formData.direction}</td>
                             </tr>
+                            <tr>
+                                <th>Provision of Electricity</th>
+                                <td>{formData.electricity}</td>
+                            </tr>
 
                         </tbody>
                     </table>
@@ -196,38 +200,46 @@ const Report = forwardRef(({ formData }, ref) => {
                     </table>
                     <br></br>
                     {/* Loop over all guts */}
-                    {formData.guts &&
+                    {formData.gut_type &&
                         formData.guts.length > 0 &&
-                        formData.guts.map((gut, index) => {
-                            const gutNoKey = Object.keys(gut).find((k) =>
-                                k.startsWith("gut_no")
-                            );
-                            return (
-                                <div key={index} style={{ marginBottom: "20px" }}>
-                                    <h2>Boundaries of G.No. {gut[gutNoKey]}</h2>
-                                    <table className="boundaries-table">
-                                        <tbody>
-                                            <tr>
-                                                <th>East</th>
-                                                <td>{gut.east}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>West</th>
-                                                <td>{gut.west}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>South</th>
-                                                <td>{gut.south}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>North</th>
-                                                <td>{gut.north}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            );
-                        })}
+                        formData.guts
+                            .filter((gut) => {
+                                // Only include guts that have a number entered
+                                const gutNoKey = Object.keys(gut).find((k) => k.startsWith("gut_no"));
+                                return gut[gutNoKey] && gut[gutNoKey].trim() !== "";
+                            })
+                            .map((gut, index) => {
+                                const gutNoKey = Object.keys(gut).find((k) => k.startsWith("gut_no"));
+
+                                return (
+                                    <div key={index} style={{ marginBottom: "20px" }}>
+                                        <h2>
+                                            Boundaries of {formData.gut_type}.{gut[gutNoKey]}
+                                        </h2>
+
+                                        <table className="boundaries-table">
+                                            <tbody>
+                                                <tr>
+                                                    <th>East</th>
+                                                    <td>{gut.east}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>West</th>
+                                                    <td>{gut.west}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>South</th>
+                                                    <td>{gut.south}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>North</th>
+                                                    <td>{gut.north}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                );
+                            })}
                 </div>
             </div>
             {/* PAGE 5: Valuation Details */}
@@ -295,7 +307,10 @@ const Report = forwardRef(({ formData }, ref) => {
                 <div>
                     <h2>Brief Description</h2>
                     <p>
-                        Property in the form of {formData.property_type}. Type of soil is {formData.surface_type}. Presently {formData.crop} is growing on it. Water Supply {formData.water}. Property Situated at {formData.location}
+                        Property in the form of {formData.property_type}. Type of soil is {formData.surface_type}. {formData.crop === "Vacant"
+                            ? "Presently, the property is vacant"
+                            : `Presently, the property is occupied by ${formData.crop}`}
+                        . Water Supply {formData.water}. Property Situated at {formData.location}
                     </p>
                 </div>
 
